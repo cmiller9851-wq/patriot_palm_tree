@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 import logging
 
-from config_patriot_env import atomic_write_json, verify_config_manifest
+from config_patriot_env import atomic_write_json
 
 def make_logger():
     logger = logging.getLogger("pytest_logger")
