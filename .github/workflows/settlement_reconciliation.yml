@@ -25,7 +25,5 @@ jobs:
             echo "::error::os.system is forbidden; use a safe subprocess API instead."
             exit 1
           fi
-      - name: Run settlement reconciliation tests
-        run: python -m pytest -q tests/test_settlement_reconciliation.py
       - name: Run pytest
         run: python -m pytest -q
