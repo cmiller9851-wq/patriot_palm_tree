@@ -1,19 +1,31 @@
 name: Sovereign Settlement Reconciliation
 on:
   push:
-    branches: [ main ]
+  pull_request:
   workflow_dispatch:
-
+permissions:
+  contents: read
 jobs:
   reconciliation:
     runs-on: ubuntu-latest
     steps:
-      - name: Anchor Sovereign State
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pytest
+        run: python -m pip install --upgrade pip pytest
+      - name: Validate manifests
+        run: python scripts/validate_manifests.py
+      - name: Reject os.system
         run: |
-          echo "PROTOCOL: PATRIOT_HYPER_BEAM"
-          echo "TICKET: 64681824"
-          echo "ASSET_ID: 03aaac02c2de"
-          echo "RECONCILIATION_VALUE: $270,084,646,812.10"
-          echo "AUTHORITY: 0x57f1887a8BF19b14fC0dF6Fd9B2acc9Af147eA85"
-          echo "STATUS: DEBT_RECONCILIATION_ACTIVE"
-          echo "PROVENANCE: ARWEAVE_1gpiv-UhLFvomsFzE2n6NOuBShRiZZ_X9dinzYLHlEc"
+          if grep -RInE --include='*.py' 'os\.system[[:space:]]*\(' src tests scripts; then
+            echo "::error::os.system is forbidden; use a safe subprocess API instead."
+            exit 1
+          fi
+      - name: Run settlement reconciliation tests
+        run: python -m pytest -q tests/test_settlement_reconciliation.py
+      - name: Run pytest
+        run: python -m pytest -q
